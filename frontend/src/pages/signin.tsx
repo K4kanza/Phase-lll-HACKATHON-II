@@ -32,8 +32,10 @@ const SigninPage = () => {
       const apiClient = (await import('../utils/apiClient')).default;
 
       const response = await apiClient.post('/api/auth/sign-in', {
-        email: formData.email,
+        grant_type: 'password',
+        username: formData.email, // Backend uses username field (can be email)
         password: formData.password,
+        scope: '',
       });
 
       // Save token and user_id

@@ -63,16 +63,37 @@ const getUserId = (): string | null => {
 
 // Auth API functions
 export const authApi = {
-  signup: (userData: { email: string; password: string; first_name?: string; last_name?: string }) =>
-    apiRequest('/api/auth/sign-up', {
+  signup: (userData: { 
+    email: string; 
+    password: string; 
+    first_name?: string; 
+    last_name?: string;
+    username?: string;
+  }) => {
+    // Transform to backend expected format
+    const backendData = {
+      username: userData.username || userData.email.split('@')[0],
+      email: userData.email,
+      full_name: `${userData.first_name || ''} ${userData.last_name || ''}`.trim() || userData.email.split('@')[0],
+      password: userData.password,
+      is_active: true,
+      is_superuser: false,
+    };
+    return apiRequest('/api/auth/sign-up', {
       method: 'POST',
-      body: JSON.stringify(userData),
-    }),
+      body: JSON.stringify(backendData),
+    });
+  },
 
   signin: (credentials: { email: string; password: string }) =>
     apiRequest('/api/auth/sign-in', {
       method: 'POST',
-      body: JSON.stringify(credentials),
+      body: JSON.stringify({
+        grant_type: 'password',
+        username: credentials.email, // Backend uses username field (can be email)
+        password: credentials.password,
+        scope: '',
+      }),
     }),
 
   logout: () =>

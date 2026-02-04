@@ -27,11 +27,14 @@ const SignupPage = () => {
     try {
       const apiClient = (await import('../utils/apiClient')).default;
 
+      // Backend expects: username, email, full_name, password, is_active, is_superuser
       await apiClient.post('/api/auth/sign-up', {
+        username: formData.email.split('@')[0], // Use email prefix as username
         email: formData.email,
+        full_name: `${formData.firstName} ${formData.lastName}`.trim(),
         password: formData.password,
-        first_name: formData.firstName,
-        last_name: formData.lastName,
+        is_active: true,
+        is_superuser: false,
       });
 
       // If successful, redirect to sign in page
