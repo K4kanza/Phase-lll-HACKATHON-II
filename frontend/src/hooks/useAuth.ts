@@ -129,6 +129,7 @@ const useAuth = () => {
 
   const signout = () => {
     localStorage.removeItem('auth_token');
+    localStorage.removeItem('user_id');
     setUser(null);
   };
 

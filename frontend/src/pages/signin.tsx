@@ -31,14 +31,20 @@ const SigninPage = () => {
       // Import dynamically to avoid SSR issues or ensure apiClient is used
       const apiClient = (await import('../utils/apiClient')).default;
 
-      const response = await apiClient.post('/auth/signin', {
+      const response = await apiClient.post('/api/auth/sign-in', {
         email: formData.email,
         password: formData.password,
       });
 
-      // Save token
+      // Save token and user_id
       if (response.data?.access_token) {
         localStorage.setItem('auth_token', response.data.access_token);
+        // Store user_id if provided in response
+        if (response.data?.user_id) {
+          localStorage.setItem('user_id', response.data.user_id);
+        } else if (response.data?.user?.id) {
+          localStorage.setItem('user_id', response.data.user.id);
+        }
         // If successful, redirect to todos page
         router.push('/todos');
       } else {

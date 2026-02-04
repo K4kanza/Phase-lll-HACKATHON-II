@@ -45,6 +45,7 @@ export const sendMessage = async (
   conversationId?: string
 ): Promise<ChatResponse> => {
   const token = localStorage.getItem('auth_token');
+  const userId = localStorage.getItem('user_id');
 
   if (!token) {
     throw new Error('User not authenticated');
@@ -54,13 +55,17 @@ export const sendMessage = async (
     throw new Error('The AI Assistant requires a real account. Please Logout and Sign In with a registered email to use the Chatbot.');
   }
 
+  if (!userId) {
+    throw new Error('User ID not found. Please sign in again.');
+  }
+
   const requestBody: ChatRequest = {
     message,
     ...(conversationId && { conversation_id: conversationId })
   };
 
   try {
-    const response = await fetch(`${BACKEND_URL}/chat`, {
+    const response = await fetch(`${BACKEND_URL}/api/${userId}/chat`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

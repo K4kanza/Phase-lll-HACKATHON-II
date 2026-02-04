@@ -27,7 +27,7 @@ const SignupPage = () => {
     try {
       const apiClient = (await import('../utils/apiClient')).default;
 
-      await apiClient.post('/auth/signup', {
+      await apiClient.post('/api/auth/sign-up', {
         email: formData.email,
         password: formData.password,
         first_name: formData.firstName,

@@ -56,49 +56,94 @@ const apiRequest = async <T>(
   }
 };
 
+// Helper function to get user ID from localStorage
+const getUserId = (): string | null => {
+  return localStorage.getItem('user_id');
+};
+
 // Auth API functions
 export const authApi = {
   signup: (userData: { email: string; password: string; first_name?: string; last_name?: string }) =>
-    apiRequest('/auth/signup', {
+    apiRequest('/api/auth/sign-up', {
       method: 'POST',
       body: JSON.stringify(userData),
     }),
 
   signin: (credentials: { email: string; password: string }) =>
-    apiRequest('/auth/signin', {
+    apiRequest('/api/auth/sign-in', {
       method: 'POST',
       body: JSON.stringify(credentials),
     }),
+
+  logout: () =>
+    apiRequest('/api/auth/logout', {
+      method: 'POST',
+    }),
 };
 
-// Todo API functions
+// Todo/Task API functions - uses /api/{user_id}/tasks endpoints
 export const todoApi = {
   getAll: (completed?: boolean) => {
-    let url = '/todos';
+    const userId = getUserId();
+    if (!userId) {
+      return Promise.resolve({ error: 'User not authenticated' });
+    }
+    let url = `/api/${userId}/tasks`;
     if (completed !== undefined) {
       url += `?completed=${completed}`;
     }
-    return apiRequest('/todos');
+    return apiRequest(url);
   },
 
-  create: (todoData: { title: string; description?: string; completed?: boolean }) =>
-    apiRequest('/todos', {
+  create: (todoData: { title: string; description?: string; completed?: boolean }) => {
+    const userId = getUserId();
+    if (!userId) {
+      return Promise.resolve({ error: 'User not authenticated' });
+    }
+    return apiRequest(`/api/${userId}/tasks`, {
       method: 'POST',
       body: JSON.stringify(todoData),
-    }),
+    });
+  },
 
-  getById: (id: string) => apiRequest(`/todos/${id}`),
+  getById: (id: string) => {
+    const userId = getUserId();
+    if (!userId) {
+      return Promise.resolve({ error: 'User not authenticated' });
+    }
+    return apiRequest(`/api/${userId}/tasks/${id}`);
+  },
 
-  update: (id: string, todoData: { title?: string; description?: string; completed?: boolean }) =>
-    apiRequest(`/todos/${id}`, {
+  update: (id: string, todoData: { title?: string; description?: string; completed?: boolean }) => {
+    const userId = getUserId();
+    if (!userId) {
+      return Promise.resolve({ error: 'User not authenticated' });
+    }
+    return apiRequest(`/api/${userId}/tasks/${id}`, {
       method: 'PUT',
       body: JSON.stringify(todoData),
-    }),
+    });
+  },
 
-  delete: (id: string) => 
-    apiRequest(`/todos/${id}`, {
+  delete: (id: string) => {
+    const userId = getUserId();
+    if (!userId) {
+      return Promise.resolve({ error: 'User not authenticated' });
+    }
+    return apiRequest(`/api/${userId}/tasks/${id}`, {
       method: 'DELETE',
-    }),
+    });
+  },
+
+  toggleComplete: (id: string) => {
+    const userId = getUserId();
+    if (!userId) {
+      return Promise.resolve({ error: 'User not authenticated' });
+    }
+    return apiRequest(`/api/${userId}/tasks/${id}/complete`, {
+      method: 'PATCH',
+    });
+  },
 };
 
 export default apiRequest;
